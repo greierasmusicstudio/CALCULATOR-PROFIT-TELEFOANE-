@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Flip Killer v6.0 | Calculator Profitabilitate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #12101f 50%, #0a0d14 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 200, 150, 0.08) 0%, rgba(0, 150, 255, 0.08) 100%);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 200, 150, 0.2);
+        }
+
+        .version-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: linear-gradient(135deg, #00c896 0%, #0096ff 100%);
+            border-radius: 16px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00c896 0%, #0096ff 50%, #00d4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #6b7280;
+            font-size: 0.8rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e5e7eb;
+        }
+
+        .card-title .icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #00c896 0%, #0096ff 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.6rem;
+            color: #6b7280;
+            margin-left: auto;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #9ca3af;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select,
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+
+        select:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #00c896;
+            background: rgba(0, 200, 150, 0.08);
+            box-shadow: 0 0 25px rgba(0, 200, 150, 0.15);
+        }
+
+        select option {
+            background: #12101f;
+            color: #fff;
+        }
+
+        .input-suffix {
+            position: relative;
+        }
+
+        .input-suffix::after {
+            content: attr(data-suffix);
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 0.85rem;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        .input-suffix input {
+            padding-right: 55px;
+            margin-bottom: 0;
+        }
+
+        /* Battery Slider */
+        .battery-slider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .battery-track {
+            flex: 1;
+            position: relative;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .battery-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="range"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .battery-value {
+            min-width: 60px;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .battery-impact {
+            min-width: 80px;
+            font-size: 0.75rem;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* Aesthetic Buttons */
+        .aesthetic-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .aesthetic-btn {
+            padding: 14px 8px;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            color: #9ca3af;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .aesthetic-btn:hover {
+            border-color: rgba(0, 200, 150, 0.4);
+            background: rgba(0, 200, 150, 0.08);
+        }
+
+        .aesthetic-btn.active {
+            border-color: #00c896;
+            background: linear-gradient(135deg, rgba(0, 200, 150, 0.15) 0%, rgba(0, 150, 255, 0.15) 100%);
+            color: #fff;
+        }
+
+        .aesthetic-btn .grade {
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .aesthetic-btn .bonus {
+            font-size: 0.65rem;
+            color: #00c896;
+        }
+
+        .aesthetic-btn.active .bonus {
+            color: #40ffb8;
+        }
+
+        /* Checkbox Grid */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .checkbox-item.checked {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .checkbox-item.unchecked {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .checkbox-item input {
+            display: none;
+        }
+
+        .checkbox-custom {
+            width: 24px;
+            height: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+        }
+
+        .checkbox-item.checked .checkbox-custom {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #10b981;
+        }
+
+        .checkbox-item.unchecked .checkbox-custom {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            border-color: #ef4444;
+        }
+
+        .checkbox-custom::after {
+            content: '✓';
+            color: #fff;
+            font-weight: 700;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-item.checked .checkbox-custom::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .checkbox-item.unchecked .checkbox-custom::after {
+            content: '✕';
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .checkbox-label {
+            flex: 1;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .component-warning {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            text-align: center;
+            color: #ef4444;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        /* Results Card */
+        .results-card {
+            background: linear-gradient(135deg, rgba(0, 200, 150, 0.05) 0%, rgba(0, 150, 255, 0.05) 100%);
+            border: 1px solid rgba(0, 200, 150, 0.15);
+        }
+
+        /* Flip Benchmark */
+        .flip-benchmark {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .flip-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .flip-label {
+            font-size: 0.7rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .flip-logo {
+            padding: 3px 8px;
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8c00 100%);
+            border-radius: 5px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .flip-prices {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .flip-item {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .flip-item .label {
+            font-size: 0.65rem;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .flip-item .price {
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .flip-item.target .price {
+            color: #10b981;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .kpi-item .label {
+            font-size: 0.6rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .kpi-item .value {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .kpi-item .sublabel {
+            font-size: 0.65rem;
+            color: #6b7280;
+            margin-top: 3px;
+        }
+
+        .kpi-item.highlight {
+            background: linear-gradient(135deg, rgba(0, 200, 150, 0.15) 0%, rgba(0, 150, 255, 0.15) 100%);
+            border-color: rgba(0, 200, 150, 0.25);
+        }
+
+        /* Alerts */
+        .alert-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .alert-box h4 {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .alert-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.8rem;
+        }
+
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+
+        .alert-item .amount {
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        /* Breakdown */
+        .breakdown-section {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .breakdown-title {
+            font-size: 0.7rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.85rem;
+        }
+
+        .breakdown-row:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-row .label {
+            color: #9ca3af;
+        }
+
+        .breakdown-row .value {
+            font-weight: 600;
+        }
+
+        .breakdown-row.total {
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            border-bottom: none;
+            padding-top: 12px;
+            margin-top: 4px;
+        }
+
+        .breakdown-row.total .label,
+        .breakdown-row.total .value {
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+
+        .positive {
+            color: #10b981;
+        }
+
+        .negative {
+            color: #ef4444;
+        }
+
+        .warning {
+            color: #f59e0b;
+        }
+
+        /* Verdict */
+        .verdict {
+            text-align: center;
+            padding: 28px 20px;
+            border-radius: 16px;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .verdict::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .verdict.buy {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.12) 100%);
+            border: 2px solid #10b981;
+        }
+
+        .verdict.negotiate {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(217, 119, 6, 0.12) 100%);
+            border: 2px solid #f59e0b;
+        }
+
+        .verdict.abandon {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(185, 28, 28, 0.12) 100%);
+            border: 2px solid #ef4444;
+        }
+
+        .verdict-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        .verdict h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .verdict.buy h2 {
+            color: #10b981;
+        }
+
+        .verdict.negotiate h2 {
+            color: #f59e0b;
+        }
+
+        .verdict.abandon h2 {
+            color: #ef4444;
+        }
+
+        .verdict .profit-display {
+            font-size: 2.6rem;
+            font-weight: 900;
+            margin: 12px 0;
+        }
+
+        .verdict.buy .profit-display {
+            color: #10b981;
+        }
+
+        .verdict.negotiate .profit-display {
+            color: #f59e0b;
+        }
+
+        .verdict.abandon .profit-display {
+            color: #ef4444;
+        }
+
+        .verdict p {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Debt Progress */
+        .debt-progress {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+        }
+
+        .debt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .debt-label {
+            font-size: 0.7rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .debt-amount {
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .debt-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .debt-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00c896 0%, #0096ff 100%);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 400px) {
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .verdict h2 {
+                font-size: 1.5rem;
+            }
+
+            .verdict .profit-display {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="version-badge">V6.0 — FLIP.RO FEB 2026</div>
+            <h1>🎯 The Flip Killer</h1>
+            <p>Prețuri verificate Flip.ro • Target -7%</p>
+        </header>
+
+        <!-- MODEL & CAPACITY -->
+        <div class="card">
+            <div class="card-title">
+                <div class="icon">📱</div>
+                Model & Capacitate
+            </div>
+
+            <label>Model</label>
+            <select id="model">
+                <optgroup label="iPhone 11">
+                    <option value="11_64">iPhone 11 — 64GB</option>
+                    <option value="11_128">iPhone 11 — 128GB</option>
+                    <option value="11_256">iPhone 11 — 256GB</option>
+                </optgroup>
+                <optgroup label="iPhone 11 Pro">
+                    <option value="11pro_64">iPhone 11 Pro — 64GB</option>
+                    <option value="11pro_256">iPhone 11 Pro — 256GB</option>
+                    <option value="11pro_512">iPhone 11 Pro — 512GB</option>
+                </optgroup>
+                <optgroup label="iPhone 11 Pro Max">
+                    <option value="11promax_64">iPhone 11 Pro Max — 64GB</option>
+                    <option value="11promax_256">iPhone 11 Pro Max — 256GB</option>
+                </optgroup>
+                <optgroup label="iPhone 12">
+                    <option value="12_64" selected>iPhone 12 — 64GB</option>
+                    <option value="12_128">iPhone 12 — 128GB</option>
+                    <option value="12_256">iPhone 12 — 256GB</option>
+                </optgroup>
+                <optgroup label="iPhone 12 Pro">
+                    <option value="12pro_128">iPhone 12 Pro — 128GB</option>
+                    <option value="12pro_256">iPhone 12 Pro — 256GB</option>
+                    <option value="12pro_512">iPhone 12 Pro — 512GB</option>
+                </optgroup>
+                <optgroup label="iPhone 12 Pro Max">
+                    <option value="12promax_128">iPhone 12 Pro Max — 128GB</option>
+                    <option value="12promax_256">iPhone 12 Pro Max — 256GB</option>
+                    <option value="12promax_512">iPhone 12 Pro Max — 512GB</option>
+                </optgroup>
+                <optgroup label="iPhone 13">
+                    <option value="13_128">iPhone 13 — 128GB</option>
+                    <option value="13_256">iPhone 13 — 256GB</option>
+                    <option value="13_512">iPhone 13 — 512GB</option>
+                </optgroup>
+                <optgroup label="iPhone 13 Pro">
+                    <option value="13pro_128">iPhone 13 Pro — 128GB</option>
+                    <option value="13pro_256">iPhone 13 Pro — 256GB</option>
+                    <option value="13pro_512">iPhone 13 Pro — 512GB</option>
+                </optgroup>
+                <optgroup label="iPhone 13 Pro Max">
+                    <option value="13promax_128">iPhone 13 Pro Max — 128GB</option>
+                    <option value="13promax_256">iPhone 13 Pro Max — 256GB</option>
+                    <option value="13promax_512">iPhone 13 Pro Max — 512GB</option>
+                </optgroup>
+            </select>
+
+            <label>Preț Achiziție Vinted</label>
+            <div class="input-suffix" data-suffix="RON">
+                <input type="number" id="purchasePrice" value="800" min="0" step="10">
+            </div>
+        </div>
+
+        <!-- TECHNICAL EVALUATION -->
+        <div class="card">
+            <div class="card-title">
+                <div class="icon">🔋</div>
+                Evaluare Tehnică
+            </div>
+
+            <label>Sănătate Baterie</label>
+            <div class="battery-slider">
+                <div class="battery-track">
+                    <div class="battery-fill" id="batteryFill"></div>
+                    <input type="range" id="battery" min="50" max="100" value="90">
+                </div>
+                <div class="battery-value" id="batteryDisplay">90%</div>
+                <div class="battery-impact" id="batteryImpact">OK</div>
+            </div>
+
+            <label>Aspect Estetic</label>
+            <div class="aesthetic-buttons">
+                <button class="aesthetic-btn active" data-aesthetic="foartebun">
+                    <span class="grade">Foarte Bun</span>
+                    <span class="bonus">Preț Bază</span>
+                </button>
+                <button class="aesthetic-btn" data-aesthetic="excelent">
+                    <span class="grade">Excelent</span>
+                    <span class="bonus">+50 RON</span>
+                </button>
+                <button class="aesthetic-btn" data-aesthetic="canou">
+                    <span class="grade">Ca Nou</span>
+                    <span class="bonus">+150 RON</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- COMPONENTS -->
+        <div class="card">
+            <div class="card-title">
+                <div class="icon">⚙️</div>
+                Funcționalitate
+                <span class="card-subtitle">-35% dacă defecte</span>
+            </div>
+            <div class="checkbox-grid">
+                <label class="checkbox-item checked">
+                    <input type="checkbox" id="faceId" checked>
+                    <div class="checkbox-custom"></div>
+                    <span class="checkbox-label">FaceID OK</span>
+                </label>
+                <label class="checkbox-item checked">
+                    <input type="checkbox" id="trueTone" checked>
+                    <div class="checkbox-custom"></div>
+                    <span class="checkbox-label">TrueTone OK</span>
+                </label>
+            </div>
+            <div class="component-warning" id="componentWarning" style="display: none;">
+                ⚠️ PENALIZARE -35% ACTIVATĂ
+            </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="card results-card">
+            <div class="card-title">
+                <div class="icon">📊</div>
+                Analiză Financiară
+                <span class="card-subtitle">CFO Level</span>
+            </div>
+
+            <!-- Flip Benchmark -->
+            <div class="flip-benchmark">
+                <div class="flip-header">
+                    <span class="flip-label">Benchmark Feb 2026</span>
+                    <span class="flip-logo">FLIP.RO</span>
+                </div>
+                <div class="flip-prices">
+                    <div class="flip-item">
+                        <div class="label">Preț Flip</div>
+                        <div class="price" id="flipPrice">1,100 RON</div>
+                    </div>
+                    <div class="flip-item target">
+                        <div class="label">Target (-7%)</div>
+                        <div class="price" id="targetPrice">1,023 RON</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-item highlight">
+                    <div class="label">Profit NET</div>
+                    <div class="value positive" id="netProfitKpi">+223 RON</div>
+                    <div class="sublabel">După impozit 16%</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">ROI</div>
+                    <div class="value" id="roiKpi">25.8%</div>
+                    <div class="sublabel">Return on Investment</div>
+                </div>
+            </div>
+
+            <div class="alert-box" id="alertBox" style="display: none;">
+                <h4>⚠️ Penalizări</h4>
+                <div id="alertItems"></div>
+            </div>
+
+            <div class="breakdown-section">
+                <div class="breakdown-title">Matematica Financiară</div>
+
+                <div class="breakdown-row">
+                    <span class="label">Preț Vânzare Target</span>
+                    <span class="value" id="breakSale">1,023 RON</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="label">− Achiziție Vinted</span>
+                    <span class="value negative" id="breakPurchase">-800 RON</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="label">− Taxă Vinted (5%)</span>
+                    <span class="value negative" id="breakVintedFee">-40 RON</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="label">− Marketing</span>
+                    <span class="value negative">-50 RON</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="label">− Accesorii</span>
+                    <span class="value negative">-35 RON</span>
+                </div>
+                <div class="breakdown-row total">
+                    <span class="label">= Marja Brută</span>
+                    <span class="value" id="breakMargin">98 RON</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="label">− Impozit (16% din marjă)</span>
+                    <span class="value negative" id="breakTax">-16 RON</span>
+                </div>
+                <div class="breakdown-row total">
+                    <span class="label">PROFIT NET FINAL</span>
+                    <span class="value positive" id="breakProfit">+82 RON</span>
+                </div>
+            </div>
+
+            <div class="verdict buy" id="verdict">
+                <div class="verdict-icon">✅</div>
+                <h2 id="verdictText">CUMPĂRĂ</h2>
+                <div class="profit-display" id="profitDisplay">+223 RON</div>
+                <p id="verdictMessage">Profitul depășește pragul minim. Achiziție recomandată!</p>
+            </div>
+
+            <div class="debt-progress">
+                <div class="debt-header">
+                    <span class="debt-label">Progres Datorie (140.000 RON)</span>
+                    <span class="debt-amount positive" id="debtAmount">+0.16% din datorie</span>
+                </div>
+                <div class="debt-bar">
+                    <div class="debt-fill" id="debtFill" style="width: 0.16%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== FLIP.RO FEB 2026 PRICE TABLE ==========
+        const FLIP_PRICES = {
+            // iPhone 11
+            '11_64': 950,
+            '11_128': 1150,
+            '11_256': 1250,
+            // iPhone 11 Pro
+            '11pro_64': 1150,
+            '11pro_256': 1350,
+            '11pro_512': 1500,
+            // iPhone 11 Pro Max
+            '11promax_64': 1350,
+            '11promax_256': 1450,
+            // iPhone 12
+            '12_64': 1100,
+            '12_128': 1200,
+            '12_256': 1480,
+            // iPhone 12 Pro
+            '12pro_128': 1480,
+            '12pro_256': 1580,
+            '12pro_512': 2050,
+            // iPhone 12 Pro Max
+            '12promax_128': 1700,
+            '12promax_256': 1820,
+            '12promax_512': 1950,
+            // iPhone 13
+            '13_128': 1730,
+            '13_256': 2170,
+            '13_512': 2420,
+            // iPhone 13 Pro
+            '13pro_128': 1950,
+            '13pro_256': 2550,
+            '13pro_512': 2800,
+            // iPhone 13 Pro Max
+            '13promax_128': 2320,
+            '13promax_256': 2600,
+            '13promax_512': 2800
+        };
+
+        // Battery penalties
+        const BATTERY_THRESHOLDS = [
+            { min: 85, max: 100, penalty: 0, label: 'OK', color: '#22c55e' },
+            { min: 80, max: 84, penalty: -150, label: '-150 RON', color: '#f59e0b' },
+            { min: 0, max: 79, penalty: -300, label: '-300 RON', color: '#ef4444' }
+        ];
+
+        // Aesthetic bonuses
+        const AESTHETIC_BONUS = {
+            'foartebun': 0,
+            'excelent': 50,
+            'canou': 150
+        };
+
+        // Constants
+        const TARGET_DISCOUNT = 0.07; // 7% sub Flip
+        const VINTED_FEE_RATE = 0.05;
+        const MARKETING_COST = 50;
+        const ACCESSORIES_COST = 35;
+        const TAX_RATE = 0.16;
+        const COMPONENT_PENALTY = 0.35;
+        const TOTAL_DEBT = 140000;
+
+        // Thresholds
+        const THRESHOLD_STANDARD = 200;
+        const THRESHOLD_PRO = 350;
+        const MIN_MARGIN = 100;
+
+        // State
+        let currentAesthetic = 'foartebun';
+
+        // DOM Elements
+        const elements = {
+            model: document.getElementById('model'),
+            purchasePrice: document.getElementById('purchasePrice'),
+            battery: document.getElementById('battery'),
+            batteryFill: document.getElementById('batteryFill'),
+            batteryDisplay: document.getElementById('batteryDisplay'),
+            batteryImpact: document.getElementById('batteryImpact'),
+            faceId: document.getElementById('faceId'),
+            trueTone: document.getElementById('trueTone'),
+            componentWarning: document.getElementById('componentWarning'),
+            flipPrice: document.getElementById('flipPrice'),
+            targetPrice: document.getElementById('targetPrice'),
+            netProfitKpi: document.getElementById('netProfitKpi'),
+            roiKpi: document.getElementById('roiKpi'),
+            alertBox: document.getElementById('alertBox'),
+            alertItems: document.getElementById('alertItems'),
+            breakSale: document.getElementById('breakSale'),
+            breakPurchase: document.getElementById('breakPurchase'),
+            breakVintedFee: document.getElementById('breakVintedFee'),
+            breakMargin: document.getElementById('breakMargin'),
+            breakTax: document.getElementById('breakTax'),
+            breakProfit: document.getElementById('breakProfit'),
+            verdict: document.getElementById('verdict'),
+            verdictText: document.getElementById('verdictText'),
+            profitDisplay: document.getElementById('profitDisplay'),
+            verdictMessage: document.getElementById('verdictMessage'),
+            debtAmount: document.getElementById('debtAmount'),
+            debtFill: document.getElementById('debtFill')
+        };
+
+        const aestheticButtons = document.querySelectorAll('.aesthetic-btn');
+        const checkboxItems = document.querySelectorAll('.checkbox-item');
+
+        // Helpers
+        function formatRON(value) {
+            return Math.abs(Math.round(value)).toLocaleString('ro-RO') + ' RON';
+        }
+
+        function getBatteryCategory(percent) {
+            for (const cat of BATTERY_THRESHOLDS) {
+                if (percent >= cat.min && percent <= cat.max) {
+                    return cat;
+                }
+            }
+            return BATTERY_THRESHOLDS[2];
+        }
+
+        function isPro(modelKey) {
+            return modelKey.includes('pro');
+        }
+
+        // Main Calculation
+        function calculate() {
+            const modelKey = elements.model.value;
+            const purchasePrice = parseFloat(elements.purchasePrice.value) || 0;
+            const battery = parseInt(elements.battery.value) || 85;
+            const hasFaceId = elements.faceId.checked;
+            const hasTrueTone = elements.trueTone.checked;
+            const hasAllComponents = hasFaceId && hasTrueTone;
+
+            // Get Flip price
+            const flipPrice = FLIP_PRICES[modelKey] || 1000;
+
+            // Calculate target price (-7%)
+            let targetSalePrice = Math.round(flipPrice * (1 - TARGET_DISCOUNT));
+
+            // Apply aesthetic bonus
+            targetSalePrice += AESTHETIC_BONUS[currentAesthetic];
+
+            // Apply battery penalty
+            const batteryCat = getBatteryCategory(battery);
+            targetSalePrice += batteryCat.penalty;
+
+            // Collect alerts
+            const alerts = [];
+            if (batteryCat.penalty !== 0) {
+                alerts.push({ label: `Baterie ${battery}%`, amount: batteryCat.penalty });
+            }
+
+            // Apply component penalty (35%)
+            if (!hasAllComponents) {
+                const penalty = Math.round(targetSalePrice * COMPONENT_PENALTY);
+                alerts.push({ label: 'FaceID/TrueTone Defect (-35%)', amount: -penalty });
+                targetSalePrice = Math.round(targetSalePrice * (1 - COMPONENT_PENALTY));
+            }
+
+            // Calculate costs
+            const vintedFees = Math.round(purchasePrice * VINTED_FEE_RATE);
+            const totalCosts = purchasePrice + vintedFees + MARKETING_COST + ACCESSORIES_COST;
+
+            // Calculate gross margin
+            const grossMargin = targetSalePrice - totalCosts;
+
+            // Calculate tax (16% on gross margin only if positive)
+            const tax = grossMargin > 0 ? Math.round(grossMargin * TAX_RATE) : 0;
+
+            // Calculate net profit
+            const netProfit = grossMargin - tax;
+
+            // Calculate ROI
+            const roi = purchasePrice > 0 ? (netProfit / purchasePrice) * 100 : 0;
+
+            // Calculate debt progress
+            const debtProgress = netProfit > 0 ? (netProfit / TOTAL_DEBT) * 100 : 0;
+
+            // ========== UPDATE UI ==========
+
+            // Battery display
+            updateBatteryDisplay(battery, batteryCat);
+
+            // Component warning
+            elements.componentWarning.style.display = hasAllComponents ? 'none' : 'block';
+            checkboxItems.forEach(item => {
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                item.classList.toggle('checked', checkbox.checked);
+                item.classList.toggle('unchecked', !checkbox.checked);
+            });
+
+            // Flip benchmark
+            elements.flipPrice.textContent = formatRON(flipPrice);
+            elements.targetPrice.textContent = formatRON(Math.round(flipPrice * (1 - TARGET_DISCOUNT)));
+
+            // KPIs
+            elements.netProfitKpi.textContent = `${netProfit >= 0 ? '+' : ''}${formatRON(netProfit)}`;
+            elements.netProfitKpi.className = `value ${netProfit >= 0 ? 'positive' : 'negative'}`;
+
+            elements.roiKpi.textContent = `${roi.toFixed(1)}%`;
+            elements.roiKpi.className = `value ${roi >= 20 ? 'positive' : roi >= 0 ? '' : 'negative'}`;
+
+            // Alerts
+            if (alerts.length > 0) {
+                elements.alertBox.style.display = 'block';
+                elements.alertItems.innerHTML = alerts.map(a => `
+                    <div class="alert-item">
+                        <span>${a.label}</span>
+                        <span class="amount">${a.amount} RON</span>
+                    </div>
+                `).join('');
+            } else {
+                elements.alertBox.style.display = 'none';
+            }
+
+            // Breakdown
+            elements.breakSale.textContent = formatRON(targetSalePrice);
+            elements.breakPurchase.textContent = `-${formatRON(purchasePrice)}`;
+            elements.breakVintedFee.textContent = `-${formatRON(vintedFees)}`;
+            elements.breakMargin.textContent = formatRON(grossMargin);
+            elements.breakMargin.className = `value ${grossMargin >= 0 ? 'positive' : 'negative'}`;
+            elements.breakTax.textContent = `-${formatRON(tax)}`;
+            elements.breakProfit.textContent = `${netProfit >= 0 ? '+' : ''}${formatRON(netProfit)}`;
+            elements.breakProfit.className = `value ${netProfit >= 0 ? 'positive' : 'negative'}`;
+
+            // Verdict
+            const threshold = isPro(modelKey) ? THRESHOLD_PRO : THRESHOLD_STANDARD;
+            let verdictType, verdictIcon, verdictText, verdictMessage;
+
+            if (netProfit > threshold) {
+                verdictType = 'buy';
+                verdictIcon = '✅';
+                verdictText = 'CUMPĂRĂ';
+                verdictMessage = `Profit de ${formatRON(netProfit)} (>${threshold} RON). Achiziție recomandată!`;
+            } else if (netProfit >= MIN_MARGIN) {
+                verdictType = 'negotiate';
+                verdictIcon = '⚖️';
+                verdictText = 'NEGOCIAZĂ';
+                verdictMessage = `Profit de ${formatRON(netProfit)} este la limită. Încearcă să scazi prețul.`;
+            } else {
+                verdictType = 'abandon';
+                verdictIcon = '❌';
+                verdictText = 'ABANDONEAZĂ';
+                verdictMessage = `Marja de ${formatRON(netProfit)} este sub ${MIN_MARGIN} RON. Risc prea mare.`;
+            }
+
+            elements.verdict.className = `verdict ${verdictType}`;
+            elements.verdict.querySelector('.verdict-icon').textContent = verdictIcon;
+            elements.verdictText.textContent = verdictText;
+            elements.profitDisplay.textContent = `${netProfit >= 0 ? '+' : ''}${formatRON(netProfit)}`;
+            elements.verdictMessage.textContent = verdictMessage;
+
+            // Debt progress
+            const cappedDebt = Math.max(0, Math.min(100, debtProgress));
+            elements.debtAmount.textContent = `+${debtProgress.toFixed(4)}% din datorie`;
+            elements.debtFill.style.width = `${cappedDebt}%`;
+        }
+
+        function updateBatteryDisplay(percent, category) {
+            elements.batteryFill.style.width = `${percent}%`;
+            elements.batteryFill.style.background = `linear-gradient(90deg, ${category.color}, ${category.color}dd)`;
+
+            elements.batteryDisplay.textContent = `${percent}%`;
+            elements.batteryDisplay.style.background = `${category.color}22`;
+            elements.batteryDisplay.style.color = category.color;
+
+            elements.batteryImpact.textContent = category.label;
+            elements.batteryImpact.style.background = `${category.color}18`;
+            elements.batteryImpact.style.color = category.color;
+        }
+
+        // Event Listeners
+        elements.model.addEventListener('change', calculate);
+        elements.purchasePrice.addEventListener('input', calculate);
+        elements.battery.addEventListener('input', calculate);
+        elements.faceId.addEventListener('change', calculate);
+        elements.trueTone.addEventListener('change', calculate);
+
+        aestheticButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                aestheticButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentAesthetic = btn.dataset.aesthetic;
+                calculate();
+            });
+        });
+
+        checkboxItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT') {
+                    const checkbox = item.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                    calculate();
+                }
+            });
+        });
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+
+</html>
